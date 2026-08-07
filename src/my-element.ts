@@ -1,431 +1,211 @@
 import { LitElement, css, html } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
-import litLogo from './assets/lit.svg'
 import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import './components/layered-box'
+import './components/ghost-animation'
 
 /**
- * An example element.
+ * Motion Design Sandbox - animated component showcase.
  *
  * @slot - This element has a slot
- * @csspart button - The button
  */
 @customElement('my-element')
 export class MyElement extends LitElement {
   /**
-   * The number of times the button has been clicked.
+   * Current animation preset.
    */
   @property({ type: Number })
-  count = 0
+  preset = 1
+
+  private handlePresetChange(newPreset: number) {
+    this.preset = newPreset
+  }
 
   render() {
     return html`
-      <section id="center">
-        <div class="hero">
-          <img src=${heroImg} class="base" width="170" height="179" alt="" />
-          <img src=${litLogo} class="framework" alt="Lit logo" />
-          <img src=${viteLogo} class="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <slot></slot>
-          <p>
-            Edit <code>src/my-element.ts</code> and save to test
-            <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          class="counter"
-          @click=${this._onClick}
-          part="button"
-        >
-          Count is ${this.count}
-        </button>
-      </section>
+      <section id="hero">
+        <div class="content">
+          <h1>Motion Design Sandbox</h1>
+          <p>Layered 3D animation showcase</p>
 
-      <div class="ticks"></div>
+          <!-- Main Animated Piece -->
+          <div class="showcase">
+            ${this.preset === 1 ? html`<layered-box></layered-box>` : html`<ghost-animation></ghost-animation>`}
+          </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg class="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img class="logo" src=${viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://lit.dev/" target="_blank">
-                <img class="button-icon" src=${litLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg class="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+          <p class="hint">${this.preset === 1 ? 'Hover over the box to see the interaction' : 'A private ghost floats by'}</p>
+
+          <!-- Presets -->
+          <div class="presets">
+            <button
+              class="preset-btn ${this.preset === 1 ? 'active' : ''}"
+              @click=${() => this.handlePresetChange(1)}
+            >
+              Layered Box
+            </button>
+            <button
+              class="preset-btn ${this.preset === 2 ? 'active' : ''}"
+              @click=${() => this.handlePresetChange(2)}
+            >
+              Ghost
+            </button>
+            <button
+              class="preset-btn ${this.preset === 3 ? 'active' : ''}"
+              @click=${() => this.handlePresetChange(3)}
+            >
+              Coming Soon
+            </button>
+          </div>
         </div>
       </section>
 
-      <div class="ticks"></div>
-      <section id="spacer"></section>
+      <footer>
+        <p>Built with <img src=${viteLogo} alt="" class="footer-logo" /> + Lit</p>
+      </footer>
     `
   }
 
-  private _onClick() {
-    this.count++
-  }
 
   static styles = css`
     :host {
-      --text: #6b6375;
-      --text-h: #08060d;
-      --bg: #fff;
-      --border: #e5e4e7;
-      --code-bg: #f4f3ec;
-      --accent: #aa3bff;
-      --accent-bg: rgba(170, 59, 255, 0.1);
-      --accent-border: rgba(170, 59, 255, 0.5);
-      --social-bg: rgba(244, 243, 236, 0.5);
-      --shadow:
-        rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --bg: #ffffff;
+      --border: #e2e8f0;
+      --accent: #a855f7;
+      --accent-light: #e9d5ff;
 
-      --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-      --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-      --mono: ui-monospace, Consolas, monospace;
-
-      font: 18px/145% var(--sans);
-      letter-spacing: 0.18px;
-
-      width: 1126px;
-      max-width: 100%;
-      margin: 0 auto;
-      text-align: center;
-      border-inline: 1px solid var(--border);
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
       color: var(--text);
+      background: var(--bg);
+      display: block;
+      width: 100%;
+      min-height: 100svh;
     }
 
     @media (prefers-color-scheme: dark) {
       :host {
-        --text: #9ca3af;
-        --text-h: #f3f4f6;
-        --bg: #16171d;
-        --border: #2e303a;
-        --code-bg: #1f2028;
+        --text: #f1f5f9;
+        --text-light: #cbd5e1;
+        --bg: #0f172a;
+        --border: #1e293b;
         --accent: #c084fc;
-        --accent-bg: rgba(192, 132, 252, 0.15);
-        --accent-border: rgba(192, 132, 252, 0.5);
-        --social-bg: rgba(47, 48, 58, 0.5);
-        --shadow:
-          rgba(0, 0, 0, 0.4) 0 10px 15px -3px,
-          rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-      }
-
-      #social .button-icon {
-        filter: invert(1) brightness(2);
+        --accent-light: #5b21b6;
       }
     }
 
-    h1,
-    h2,
-    ::slotted(h1),
-    ::slotted(h2) {
-      font-family: var(--heading);
-      font-weight: 500;
-      color: var(--text-h);
-    }
-
-    h1,
-    ::slotted(h1) {
-      font-size: 56px;
-      letter-spacing: -1.68px;
-      margin: 32px 0;
-    }
-
-    h2 {
-      font-size: 24px;
-      line-height: 118%;
-      letter-spacing: -0.24px;
-      margin: 0 0 8px;
-    }
-
-    p {
-      margin: 0;
-    }
-
-    code {
-      font-family: var(--mono);
-      font-size: 15px;
-      line-height: 135%;
-      display: inline-flex;
-      padding: 4px 8px;
-      border-radius: 4px;
-      color: var(--text-h);
-      background: var(--code-bg);
-    }
-
-    .counter {
-      font-family: var(--mono);
-      font-size: 16px;
-      display: inline-flex;
-      padding: 5px 10px;
-      border-radius: 5px;
-      color: var(--accent);
-      background: var(--accent-bg);
-      border: 2px solid transparent;
-      transition: border-color 0.3s;
-      margin-bottom: 24px;
-      cursor: pointer;
-    }
-
-    .counter:hover {
-      border-color: var(--accent-border);
-    }
-
-    .counter:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .hero {
-      position: relative;
-    }
-
-    .hero .base,
-    .hero .framework,
-    .hero .vite {
-      inset-inline: 0;
-      margin: 0 auto;
-    }
-
-    .hero .base {
-      width: 170px;
-      position: relative;
-      z-index: 0;
-    }
-
-    .hero .framework,
-    .hero .vite {
-      position: absolute;
-    }
-
-    .hero .framework {
-      z-index: 1;
-      top: 34px;
-      height: 28px;
-      transform: perspective(2000px) rotateZ(300deg) rotateX(44deg)
-        rotateY(39deg) scale(1.4);
-    }
-
-    .hero .vite {
-      z-index: 0;
-      top: 107px;
-      height: 26px;
-      width: auto;
-      color: var(--vite-logo);
-      transform: perspective(2000px) rotateZ(300deg) rotateX(40deg)
-        rotateY(39deg) scale(0.8);
-    }
-
-    #center {
+    #hero {
       display: flex;
-      flex-direction: column;
-      gap: 25px;
-      place-content: center;
-      place-items: center;
-      flex-grow: 1;
-    }
-
-    #next-steps {
-      display: flex;
-      border-top: 1px solid var(--border);
-      text-align: left;
-    }
-
-    #next-steps > div {
-      flex: 1 1 0;
-      padding: 32px;
-    }
-
-    #next-steps .icon {
-      margin-bottom: 16px;
-      width: 22px;
-      height: 22px;
-    }
-
-    #docs {
-      border-right: 1px solid var(--border);
-    }
-
-    #next-steps ul {
-      list-style: none;
-      padding: 0;
-      display: flex;
-      gap: 8px;
-      margin: 32px 0 0;
-    }
-
-    #next-steps ul .logo {
-      height: 18px;
-    }
-
-    #next-steps ul .logo svg {
-      height: 100%;
-      width: auto;
-    }
-
-    #next-steps ul a {
-      color: var(--text-h);
-      font-size: 16px;
-      border-radius: 6px;
-      background: var(--social-bg);
-      display: flex;
-      padding: 6px 12px;
       align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      transition: box-shadow 0.3s;
+      justify-content: center;
+      min-height: 100svh;
+      padding: 40px 20px;
     }
 
-    #next-steps ul a:hover {
-      box-shadow: var(--shadow);
+    .content {
+      max-width: 480px;
+      text-align: center;
     }
 
-    #next-steps ul .button-icon {
-      height: 18px;
-      width: 18px;
+    h1 {
+      font-size: 48px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      letter-spacing: -1.2px;
+      line-height: 1.2;
     }
 
-    #spacer {
-      height: 88px;
-      border-top: 1px solid var(--border);
+    .content > p {
+      font-size: 18px;
+      color: var(--text-light);
+      margin: 0 0 48px;
+      font-weight: 500;
     }
 
-    .ticks {
-      position: relative;
-      width: 100%;
+    .showcase {
+      margin: 48px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 300px;
     }
 
-    .ticks::before,
-    .ticks::after {
-      content: '';
-      position: absolute;
-      top: -4.5px;
-      border: 5px solid transparent;
+    .hint {
+      font-size: 13px;
+      color: var(--text-light);
+      margin: 24px 0 40px;
+      letter-spacing: 0.3px;
+      opacity: 0.8;
     }
 
-    .ticks::before {
-      left: 0;
-      border-left-color: var(--border);
+    .presets {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
-    .ticks::after {
-      right: 0;
-      border-right-color: var(--border);
+    .preset-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
     }
 
-    @media (max-width: 1024px) {
-      :host {
-        font-size: 16px;
-        width: 100%;
-        max-width: 100%;
-      }
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
-      h1,
-      ::slotted(h1) {
+    .preset-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    footer {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      font-size: 13px;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    footer p {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .footer-logo {
+      width: 16px;
+      height: 16px;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 640px) {
+      h1 {
         font-size: 36px;
-        margin: 20px 0;
       }
 
-      h2,
-      ::slotted(h2) {
-        font-size: 20px;
+      .content > p {
+        font-size: 16px;
       }
 
-      #center {
-        padding: 32px 20px 24px;
-        gap: 18px;
-      }
-
-      #next-steps {
-        flex-direction: column;
-        text-align: center;
-      }
-
-      #next-steps > div {
-        padding: 24px 20px;
-      }
-
-      #docs {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-
-      #next-steps ul {
-        margin-top: 20px;
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-
-      #next-steps ul li {
-        flex: 1 1 calc(50% - 8px);
-      }
-
-      #next-steps ul a {
-        width: 100%;
-        justify-content: center;
-        box-sizing: border-box;
-      }
-
-      #spacer {
-        height: 48px;
+      footer {
+        bottom: 16px;
+        right: 16px;
+        font-size: 12px;
       }
     }
   `
