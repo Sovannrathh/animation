@@ -21,6 +21,120 @@ export class MyElement extends LitElement {
     this.preset = newPreset
   }
 
+  // Particle system fields
+  private canvas: HTMLCanvasElement | null = null
+  private ctx: CanvasRenderingContext2D | null = null
+  private particles: Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number; color: string }> = []
+  private animationId = 0
+  private lastTime = 0
+  private dpr = 1
+  private resizeBound = () => {}
+  private loopBound = (t: number) => this.loop(t)
+  private colors = ['#a855f7', '#e879f9', '#60a5fa', '#34d399', '#f97316']
+  private maxParticles = 300
+
+  firstUpdated() {
+    this.setupCanvas()
+  }
+
+  private setupCanvas() {
+    this.canvas = this.renderRoot.querySelector('.particle-canvas') as HTMLCanvasElement | null
+    if (!this.canvas) return
+    this.ctx = this.canvas.getContext('2d')
+    this.resizeBound = this.resize.bind(this)
+    window.addEventListener('resize', this.resizeBound)
+    this.resize()
+    this.lastTime = performance.now()
+    this.animationId = requestAnimationFrame(this.loopBound)
+  }
+
+  private resize() {
+    if (!this.canvas || !this.ctx) return
+    this.dpr = window.devicePixelRatio || 1
+    const rect = this.canvas.getBoundingClientRect()
+    this.canvas.width = Math.max(1, Math.floor(rect.width * this.dpr))
+    this.canvas.height = Math.max(1, Math.floor(rect.height * this.dpr))
+    this.canvas.style.width = `${rect.width}px`
+    this.canvas.style.height = `${rect.height}px`
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+  }
+
+  private spawnParticle(x: number, y: number, intensity = 1, spread = 1) {
+    if (this.particles.length > this.maxParticles) this.particles.splice(0, 20)
+    const speed = 40 + Math.random() * 120
+    const angle = (Math.PI * 2) * Math.random()
+    const vx = Math.cos(angle) * speed * (0.3 + Math.random() * 0.7) * spread
+    const vy = Math.sin(angle) * speed * (0.3 + Math.random() * 0.7) * spread
+    const size = 4 + Math.random() * 8 * intensity
+    const life = 0.6 + Math.random() * 0.9
+    const color = this.colors[Math.floor(Math.random() * this.colors.length)]
+    this.particles.push({ x, y, vx, vy, life, size, color })
+  }
+
+  private handlePointerMove(e: PointerEvent) {
+    const container = e.currentTarget as Element
+    const rect = container.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    // spawn a small trail
+    this.spawnParticle(x, y, Math.min(1.6, (e.pressure || 0.6) + 0.2), 0.8)
+  }
+
+  private handlePointerDown(e: PointerEvent) {
+    const container = e.currentTarget as Element
+    const rect = container.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    // burst
+    for (let i = 0; i < 18; i++) this.spawnParticle(x, y, 1.2, 1 + Math.random() * 0.8)
+  }
+
+  private update(dt: number) {
+    const gravity = 300
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i]
+      p.vy += gravity * dt
+      p.x += p.vx * dt
+      p.y += p.vy * dt
+      p.life -= dt
+      p.size *= 0.995
+      if (p.life <= 0 || p.size < 0.2) this.particles.splice(i, 1)
+    }
+  }
+
+  private draw() {
+    if (!this.ctx || !this.canvas) return
+    const ctx = this.ctx
+    const w = this.canvas.width / this.dpr
+    const h = this.canvas.height / this.dpr
+    ctx.clearRect(0, 0, w, h)
+    ctx.globalCompositeOperation = 'lighter'
+    for (const p of this.particles) {
+      const alpha = Math.max(0, Math.min(1, p.life))
+      ctx.beginPath()
+      ctx.fillStyle = p.color
+      ctx.globalAlpha = alpha * 0.9
+      ctx.arc(p.x, p.y, Math.max(0.5, p.size), 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+    ctx.globalCompositeOperation = 'source-over'
+  }
+
+  private loop(t: number) {
+    const dt = Math.min(50, t - this.lastTime) / 1000
+    this.lastTime = t
+    this.update(dt)
+    this.draw()
+    this.animationId = requestAnimationFrame(this.loopBound)
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback()
+    if (this.animationId) cancelAnimationFrame(this.animationId)
+    window.removeEventListener('resize', this.resizeBound)
+  }
+
   render() {
     return html`
       <section id="hero">
@@ -29,7 +143,12 @@ export class MyElement extends LitElement {
           <p>Layered 3D animation showcase</p>
 
           <!-- Main Animated Piece -->
-          <div class="showcase">
+          <div
+            class="showcase"
+            @pointermove=${(e: PointerEvent) => this.handlePointerMove(e)}
+            @pointerdown=${(e: PointerEvent) => this.handlePointerDown(e)}
+          >
+            <canvas class="particle-canvas"></canvas>
             ${this.preset === 1 ? html`<layered-box></layered-box>` : html`<ghost-animation></ghost-animation>`}
           </div>
 
@@ -128,6 +247,18 @@ export class MyElement extends LitElement {
       justify-content: center;
       align-items: center;
       min-height: 300px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      mix-blend-mode: screen;
     }
 
     .hint {
