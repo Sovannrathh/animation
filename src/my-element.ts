@@ -3,6 +3,8 @@ import { customElement, property } from 'lit/decorators.js'
 import viteLogo from './assets/vite.svg'
 import './components/layered-box'
 import './components/ghost-animation'
+import './components/gp-transition'
+import { ReducedMotionController } from './controllers/reduced-motion-controller'
 
 /**
  * Motion Design Sandbox - animated component showcase.
@@ -21,6 +23,12 @@ export class MyElement extends LitElement {
     this.preset = newPreset
   }
 
+  @property({ type: Boolean }) infoOpen = false
+
+  private toggleInfo() {
+    this.infoOpen = !this.infoOpen
+  }
+
   // Particle system fields
   private canvas: HTMLCanvasElement | null = null
   private ctx: CanvasRenderingContext2D | null = null
@@ -32,6 +40,7 @@ export class MyElement extends LitElement {
   private loopBound = (t: number) => this.loop(t)
   private colors = ['#a855f7', '#e879f9', '#60a5fa', '#34d399', '#f97316']
   private maxParticles = 300
+  private motion = new ReducedMotionController(this)
 
   firstUpdated() {
     this.setupCanvas()
@@ -60,6 +69,7 @@ export class MyElement extends LitElement {
   }
 
   private spawnParticle(x: number, y: number, intensity = 1, spread = 1) {
+    if (this.motion.prefersReducedMotion) return
     if (this.particles.length > this.maxParticles) this.particles.splice(0, 20)
     const speed = 40 + Math.random() * 120
     const angle = (Math.PI * 2) * Math.random()
@@ -89,7 +99,7 @@ export class MyElement extends LitElement {
     for (let i = 0; i < 18; i++) this.spawnParticle(x, y, 1.2, 1 + Math.random() * 0.8)
   }
 
-  private update(dt: number) {
+  private updateParticles(dt: number) {
     const gravity = 300
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i]
@@ -124,7 +134,7 @@ export class MyElement extends LitElement {
   private loop(t: number) {
     const dt = Math.min(50, t - this.lastTime) / 1000
     this.lastTime = t
-    this.update(dt)
+    this.updateParticles(dt)
     this.draw()
     this.animationId = requestAnimationFrame(this.loopBound)
   }
@@ -175,6 +185,16 @@ export class MyElement extends LitElement {
               Coming Soon
             </button>
           </div>
+
+          <!-- gp-transition demo -->
+          <button class="preset-btn info-toggle" @click=${this.toggleInfo}>
+            ${this.infoOpen ? 'Hide' : 'Show'} component info
+          </button>
+          <gp-transition .open=${this.infoOpen}>
+            <div class="info-panel">
+              Framework-agnostic Lit custom elements — drop straight into a Vue/Nuxt frontend.
+            </div>
+          </gp-transition>
         </div>
       </section>
 
@@ -285,7 +305,7 @@ export class MyElement extends LitElement {
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
       letter-spacing: 0.3px;
     }
 
@@ -298,6 +318,20 @@ export class MyElement extends LitElement {
       background: var(--accent);
       color: white;
       border-color: var(--accent);
+    }
+
+    .info-toggle {
+      margin-top: 16px;
+    }
+
+    .info-panel {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      color: var(--text-light);
+      font-size: 13px;
+      text-align: left;
     }
 
     footer {

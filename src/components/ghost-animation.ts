@@ -1,5 +1,7 @@
 import { LitElement, css, html } from 'lit'
 import { customElement } from 'lit/decorators.js'
+import { reducedMotionStyles } from '../styles/motion'
+import { themeTokens } from '../styles/tokens'
 
 /**
  * A floating ghost animation with subtle hover interactions.
@@ -28,7 +30,10 @@ export class GhostAnimation extends LitElement {
     `
   }
 
-  static styles = css`
+  static styles = [
+    reducedMotionStyles,
+    themeTokens,
+    css`
     :host {
       display: block;
       perspective: 1200px;
@@ -54,7 +59,11 @@ export class GhostAnimation extends LitElement {
       position: absolute;
       width: 100%;
       height: 70px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 240, 255, 0.9) 100%);
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--gp-surface, var(--gp-surface-default)) 95%, transparent) 0%,
+        color-mix(in srgb, var(--gp-surface, var(--gp-surface-default)) 90%, transparent) 100%
+      );
       border-radius: 50% 50% 0 0;
       top: 0;
       box-shadow:
@@ -62,29 +71,17 @@ export class GhostAnimation extends LitElement {
         inset -2px -2px 8px rgba(0, 0, 0, 0.05);
     }
 
-    @media (prefers-color-scheme: dark) {
-      .head {
-        background: linear-gradient(135deg, rgba(50, 50, 70, 0.95) 0%, rgba(40, 40, 60, 0.9) 100%);
-        box-shadow:
-          0 10px 30px rgba(0, 0, 0, 0.3),
-          inset -2px -2px 8px rgba(0, 0, 0, 0.2);
-      }
-    }
-
     .body {
       position: absolute;
       width: 100%;
       height: 70px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9) 0%, rgba(230, 230, 255, 0.85) 100%);
+      background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--gp-surface, var(--gp-surface-default)) 90%, transparent) 0%,
+        color-mix(in srgb, var(--gp-surface, var(--gp-surface-default)) 85%, transparent) 100%
+      );
       top: 65px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .body {
-        background: linear-gradient(to bottom, rgba(50, 50, 70, 0.9) 0%, rgba(35, 35, 55, 0.85) 100%);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-      }
     }
 
     .bottom {
@@ -101,18 +98,15 @@ export class GhostAnimation extends LitElement {
     .wave {
       width: 22px;
       height: 35px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.85) 0%, rgba(220, 220, 245, 0.8) 100%);
+      background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--gp-surface, var(--gp-surface-default)) 85%, transparent) 0%,
+        color-mix(in srgb, var(--gp-surface, var(--gp-surface-default)) 80%, transparent) 100%
+      );
       border-radius: 50% 50% 50% 0;
       transform: rotate(-45deg);
       animation: wave 2s ease-in-out infinite;
       box-shadow: -2px 4px 12px rgba(0, 0, 0, 0.1);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .wave {
-        background: linear-gradient(to bottom, rgba(50, 50, 70, 0.85) 0%, rgba(30, 30, 50, 0.8) 100%);
-        box-shadow: -2px 4px 12px rgba(0, 0, 0, 0.25);
-      }
     }
 
     .wave:nth-child(2) {
@@ -139,16 +133,10 @@ export class GhostAnimation extends LitElement {
     .eye {
       width: 16px;
       height: 18px;
-      background: #2d3748;
+      background: var(--gp-ink, var(--gp-ink-default));
       border-radius: 50%;
       position: relative;
       animation: blink 3s ease-in-out infinite;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .eye {
-        background: #f1f5f9;
-      }
     }
 
     .eye::after {
@@ -156,17 +144,11 @@ export class GhostAnimation extends LitElement {
       position: absolute;
       width: 5px;
       height: 5px;
-      background: white;
+      background: var(--gp-ink-inverse, var(--gp-ink-inverse-default));
       border-radius: 50%;
       top: 3px;
       left: 3px;
       opacity: 0.8;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .eye::after {
-        background: #2d3748;
-      }
     }
 
     .eye.left {
@@ -203,10 +185,10 @@ export class GhostAnimation extends LitElement {
       0%,
       90%,
       100% {
-        scaleY(1);
+        transform: scaleY(1);
       }
       95% {
-        scaleY(0.1);
+        transform: scaleY(0.1);
       }
     }
 
@@ -217,15 +199,15 @@ export class GhostAnimation extends LitElement {
 
     @keyframes ghostGlow {
       0% {
-        filter: drop-shadow(0 0 0px rgba(168, 85, 247, 0));
+        filter: drop-shadow(0 0 0px color-mix(in srgb, var(--gp-accent, var(--gp-accent-default)) 0%, transparent));
         transform: scale(1);
       }
       50% {
-        filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.6));
+        filter: drop-shadow(0 0 12px color-mix(in srgb, var(--gp-accent, var(--gp-accent-default)) 60%, transparent));
         transform: scale(1.08);
       }
       100% {
-        filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.4));
+        filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gp-accent, var(--gp-accent-default)) 40%, transparent));
         transform: scale(1);
       }
     }
@@ -267,7 +249,8 @@ export class GhostAnimation extends LitElement {
         height: 14px;
       }
     }
-  `
+  `,
+  ]
 }
 
 declare global {

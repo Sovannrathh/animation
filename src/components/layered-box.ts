@@ -1,5 +1,7 @@
 import { LitElement, css, html } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
+import { reducedMotionStyles } from '../styles/motion'
+import { themeTokens } from '../styles/tokens'
 
 /**
  * A 3D layered box with stacked animation effect.
@@ -40,7 +42,10 @@ export class LayeredBox extends LitElement {
     `
   }
 
-  static styles = css`
+  static styles = [
+    reducedMotionStyles,
+    themeTokens,
+    css`
     :host {
       display: block;
       perspective: 1200px;
@@ -94,66 +99,55 @@ export class LayeredBox extends LitElement {
       align-items: center;
       justify-content: center;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.8);
+      color: var(--gp-ink, var(--gp-ink-default));
       font-size: 13px;
       letter-spacing: 0.5px;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    /* Light top layer */
+    .layer-top {
+      background: linear-gradient(
+        135deg,
+        var(--gp-surface, var(--gp-surface-default)) 0%,
+        color-mix(in srgb, var(--gp-surface, var(--gp-surface-default)) 92%, black 8%) 100%
+      );
+      transform: translateZ(32px);
+      z-index: 3;
+    }
+
+    /* Medium middle layer */
+    .layer-mid {
+      background: linear-gradient(
+        135deg,
+        var(--gp-surface-alt, var(--gp-surface-alt-default)) 0%,
+        color-mix(in srgb, var(--gp-surface-alt, var(--gp-surface-alt-default)) 88%, black 12%) 100%
+      );
+      transform: translateZ(16px) skewY(4deg);
+      z-index: 2;
+    }
+
+    /* Dark bottom layer with purple gradient — always vivid, doesn't flip with theme */
+    .layer-bottom {
+      background: linear-gradient(
+        135deg,
+        var(--gp-accent, var(--gp-accent-default)) 0%,
+        var(--gp-accent-strong, var(--gp-accent-strong-default)) 50%,
+        color-mix(in srgb, var(--gp-accent-strong, var(--gp-accent-strong-default)) 85%, black 15%) 100%
+      );
+      color: #fce7f3;
+      transform: translateZ(0px) skewY(8deg);
+      z-index: 1;
+      box-shadow: 0 20px 48px color-mix(in srgb, var(--gp-accent, var(--gp-accent-default)) 30%, transparent);
     }
 
     @media (prefers-color-scheme: dark) {
       .layer {
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
       }
-    }
 
-    /* Light top layer */
-    .layer-top {
-      background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
-      color: #64748b;
-      transform: translateZ(32px);
-      z-index: 3;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .layer-top {
-        background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
-        color: #cbd5e1;
-      }
-    }
-
-    /* Medium middle layer */
-    .layer-mid {
-      background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
-      color: #4c1d95;
-      transform: translateZ(16px) skewY(4deg);
-      z-index: 2;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .layer-mid {
-        background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%);
-        color: #e9d5ff;
-      }
-    }
-
-    /* Dark bottom layer with purple gradient */
-    .layer-bottom {
-      background: linear-gradient(
-        135deg,
-        #a855f7 0%,
-        #7c3aed 50%,
-        #6d28d9 100%
-      );
-      color: #fce7f3;
-      transform: translateZ(0px) skewY(8deg);
-      z-index: 1;
-      box-shadow: 0 20px 48px rgba(168, 85, 247, 0.3);
-    }
-
-    @media (prefers-color-scheme: dark) {
       .layer-bottom {
-        box-shadow: 0 20px 48px rgba(168, 85, 247, 0.6);
+        box-shadow: 0 20px 48px color-mix(in srgb, var(--gp-accent, var(--gp-accent-default)) 60%, transparent);
       }
     }
 
@@ -198,5 +192,6 @@ export class LayeredBox extends LitElement {
         transform: translateZ(12px) skewY(4deg);
       }
     }
-  `
+  `,
+  ]
 }
